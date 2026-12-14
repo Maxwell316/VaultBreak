@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: #060912;
+  --color-ink-900: #0a1020;
+  --color-ink-800: #101a30;
+  --color-ink-700: #18253f;
+  --color-line: #1f2d4a;
+  --color-mist: #8fa0c0;
+  --color-snow: #e8eefc;
+  --color-thief: #3ea0ff;
+  --color-gold: #f3b84b;
+  --color-danger: #ff4d5e;
+  --color-ok: #35d39b;
+  --font-sans: var(--font-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display), var(--font-grotesk), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-plex), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(1100px 600px at 80% -10%, rgb(62 160 255 / 0.1), transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, rgb(243 184 75 / 0.07), transparent 60%),
+    var(--color-ink-950);
+  color: var(--color-snow);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+/* faint blueprint grid behind everything */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgb(143 160 192 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(143 160 192 / 0.045) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+  z-index: -1;
+}
+
+::selection {
+  background: rgb(243 184 75 / 0.35);
+}
+
+@keyframes scan {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(243 184 75 / 0.45); }
+  100% { box-shadow: 0 0 0 14px rgb(243 184 75 / 0); }
+}
+.animate-scan { animation: scan 2.4s linear infinite; }
+.animate-ring { animation: pulse-ring 1.6s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scan, .animate-ring { animation: none; }
+}
