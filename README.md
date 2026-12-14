@@ -17,7 +17,63 @@ decrypting either move**. Built on [Zama FHEVM](https://docs.zama.ai/protocol), 
 | Network   | Ethereum Sepolia (11155111)                                                                                                     |
 | Contract  | [`0xCf66Cf8926C44f33e204A1A2f4fA58D24c522916`](https://sepolia.etherscan.io/address/0xCf66Cf8926C44f33e204A1A2f4fA58D24c522916) |
 | Live site | see [Deployment](#deployment)                                                                                                   |
-| Docs      | [Demo script](docs/DEMO.md) · [Submission write-up](docs/SUBMISSION.md) · [PRD](PRD.md)                                         |
+| Docs      | [Demo script](docs/DEMO.md) · [How to play](docs/USERFLOW.md) · [Submission write-up](docs/SUBMISSION.md) · [PRD](PRD.md)       |
+
+## Why it needs encryption
+
+If the Thief could see the defence, or the Defender could see the route, there would be no game. A public blockchain
+normally cannot hide anything, and the usual workaround, commit-reveal, still exposes every move at the end and needs
+both players to come back. With Zama's fully homomorphic encryption the contract computes an equality over two values it
+cannot read, and only the outcome ever comes out. Abandon a match and you forfeit: that rule is in the contract, not the
+UI.
+
+## Walkthrough: one full match
+
+This is the same flow as the [demo video](docs/DEMO.md) (about three minutes). Two players, two browser windows, one
+live match on Sepolia. For the player-facing guide see [How to play](docs/USERFLOW.md).
+
+**1. Land on the page.** The hero explains the premise: one player breaks into the vault, the other guards it, both lock
+in a hidden move, and the contract decides who wins without either move ever being revealed. Scrolling down shows the
+three steps, the two roles, the three routes, the loot odds, and a **What the chain sees** table (public vs. sealed).
+
+**2. The Thief creates the heist.** Connect a wallet on Sepolia and click **Create a heist**. Creating a heist seats you
+as the Thief, and the contract fixes the roles so nobody can swap sides later. The new heist page says **Waiting for a
+Defender**.
+
+**3. The Defender joins.** The Thief clicks **Copy invite link** and sends it. The opponent opens it, connects, and
+clicks **Join as Defender**. Both seat cards now show Seated, and the one-hour lock-in clock starts. That deadline lives
+in the contract.
+
+**4. The Defender locks a hidden move.** The Defender picks one of three routes (ventilation shaft, main entrance,
+underground tunnel), clicks **Lock in choice**, confirms with **Yes, lock in …**, then signs the transaction. The route
+is encrypted in the browser with the network's public key before anything leaves the page, and is submitted with a proof
+that it is well formed. Locking is final.
+
+**5. What the chain sees.** Open that transaction on Etherscan. The input is a ciphertext handle and a proof. There is
+no route anywhere: not in the input, not in the logs. The `ChoiceLocked` event says only that a player locked in, never
+what they chose.
+
+**6. The Thief locks in.** The Thief cannot see any of that, so they just pick, lock in and confirm. The page changes to
+**Both choices are locked**. The second submission triggers the encrypted comparison in the same transaction, so nobody
+can resolve early, alone, or after seeing a move.
+
+**7. Only you can read your own move.** Click **Show my choice** and sign the request. Your own route appears. Nobody
+else can decrypt it: not your opponent, not the chain, not the app. The opponent's window has no way to read it.
+
+**8. Reveal the result.** Click **Reveal the result** and confirm. One bit comes out of the contract: caught or got
+away. The Zama network decrypts only that bit (it can take up to a minute), and the contract verifies the network's
+signatures before accepting it, so nobody can fake the result.
+
+**9. The outcome.** Both windows show **The vault is open** or **Thief detected**. If the Thief got away, the contract
+also drew a loot tier (Common, Rare or Legendary) with encrypted randomness. That draw is independent of the routes, so
+a lucky escape never gives away which route the Thief took. The routes themselves stay sealed forever. The page links to
+the settlement transaction on Etherscan.
+
+**10. History.** The **History** page lists every match. Only lifecycle and results are public: who played, who won,
+what they won. What each player chose, nobody will ever know.
+
+If a step feels slow: the first encryption in a fresh tab takes a few seconds while the public key loads, and the
+decryption network can take up to a minute for **Show my choice** and **Reveal the result**.
 
 ## How it works
 
@@ -74,7 +130,7 @@ test/VaultbreakSepolia.ts  one full match against the REAL Zama relayer + KMS on
 deploy/deploy.ts           hardhat-deploy script
 frontend/                  Next.js + wagmi/viem + Zama Relayer SDK web app
 frontend/e2e/e2e.mjs       two-player browser end-to-end test against Sepolia
-docs/                      demo script and submission write-up
+docs/                      demo script, player guide and submission write-up
 ```
 
 ## Run it
